@@ -1,0 +1,739 @@
+<!doctype html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Tau atkeliavo kalėdinis vokas. Atplėšk jį ir sužinok savo slaptąją Kalėdų misiją.">
+<meta property="og:title" content="Tau atkeliavo kalėdinis vokas">
+<meta property="og:description" content="Atplėšk jį ir sužinok savo slaptąją Kalėdų misiją.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0c221e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='14' width='56' height='38' rx='5' fill='%23c99f71'/%3E%3Cpath d='M4 16l28 20 28-20' fill='none' stroke='%239c7349' stroke-width='3'/%3E%3Ccircle cx='32' cy='34' r='8' fill='%23a3162b'/%3E%3C/svg%3E">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+</head>
+<body>
+<title>Kalėdiniai vokai</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Manrope:wght@400;500;700&display=swap">
+<style>
+/* Layout: viena centruota kolona virš snieguotos eglių nakties; organizatorius dirba ant popieriaus lapo, dalyvis gauna kraftinį voką su vaško antspaudu */
+:root{
+  --night:#0c221e; --night-2:#163a33; --snow:#eef4f1; --snow-soft:#b6cbc3; --gold:#e3c482; --gold-line:#d8c08f;
+  --paper:#f7f2e8; --field:#fffdf8; --paper-line:#e2d7c2; --ink:#1c2926; --ink-soft:#5d6c67;
+  --kraft:#c99f71; --kraft-2:#b88c5e; --kraft-dark:#9c7349; --kraft-ink:#4a321b;
+  --wax:#a3162b; --wax-light:#c4283f; --wax-deep:#6f0d1c; --on-wax:#fff6ef;
+  --ok:#2e6b52; --ok-bg:#dcebe3; --note-bg:#efe6d3;
+  --f-display:"Fraunces", Georgia, "Times New Roman", serif;
+  --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-hand:"Caveat", "Segoe Print", "Bradley Hand", cursive;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{min-height:100%}
+body{
+  margin:0; font-family:var(--f-body); font-size:16px; line-height:1.55; color:var(--snow);
+  background:radial-gradient(120% 60% at 50% -8%, var(--night-2), var(--night) 62%), var(--night);
+  background-color:var(--night);
+}
+#snow{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
+.wrap{
+  position:relative; z-index:1; max-width:40rem; margin:0 auto;
+  padding-block:2.5rem 4rem;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+h1,h2{font-family:var(--f-display); font-weight:700; text-wrap:balance; margin:0; letter-spacing:-.01em}
+p{margin:0}
+.eyebrow{text-transform:uppercase; letter-spacing:.18em; font-size:.75rem; font-weight:700; color:var(--gold)}
+.intro{display:grid; gap:.75rem}
+.intro h1{font-size:clamp(2.4rem, 9vw, 3.6rem); line-height:1.05}
+.lead{color:var(--snow-soft); font-size:1.05rem; max-width:34rem}
+
+/* Lapas */
+.sheet{
+  margin-top:1.75rem; background:var(--paper); color:var(--ink); color-scheme:light;
+  border-radius:6px; padding:1.5rem clamp(1rem, 4vw, 1.75rem);
+  box-shadow:0 24px 60px rgba(0,0,0,.38), 0 2px 0 rgba(255,255,255,.4) inset;
+}
+form{display:grid; gap:1.1rem}
+.field{display:grid; gap:.4rem}
+label, summary{font-weight:700; font-size:.95rem; display:flex; justify-content:space-between; align-items:baseline; gap:.75rem; flex-wrap:wrap}
+.hint{font-weight:400; color:var(--ink-soft); font-size:.85rem}
+textarea, input[type=text]{
+  width:100%; font:inherit; color:var(--ink); background:var(--field);
+  border:1px solid var(--paper-line); border-radius:4px; padding:.65rem .8rem; resize:vertical;
+}
+#names{
+  font-family:var(--f-hand); font-size:1.55rem; line-height:2.1rem; padding:.2rem .9rem; min-height:12.8rem;
+  background-image:repeating-linear-gradient(to bottom, transparent 0, transparent calc(2.1rem - 1px), var(--paper-line) calc(2.1rem - 1px), var(--paper-line) 2.1rem);
+  background-position:0 .2rem; background-attachment:local;
+}
+.count{font-size:.85rem; color:var(--ink-soft); font-variant-numeric:tabular-nums}
+details{border-top:1px dashed var(--paper-line); padding-top:1rem}
+summary{cursor:pointer; list-style:none; justify-content:flex-start}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+"; display:inline-grid; place-items:center; width:1.3rem; height:1.3rem; border-radius:50%; border:1px solid var(--paper-line); font-weight:500; color:var(--wax)}
+details[open] summary::before{content:"−"}
+details .inner{display:grid; gap:.5rem; margin-top:.6rem}
+.help{font-size:.9rem; color:var(--ink-soft)}
+.error{background:#f8dfe2; color:var(--wax-deep); border-radius:4px; padding:.7rem .9rem; font-size:.92rem; font-weight:500}
+.actions{display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1rem}
+:focus-visible{outline:2px solid var(--wax-light); outline-offset:2px}
+
+.btn{font:inherit; font-weight:700; border:0; border-radius:999px; padding:.8rem 1.35rem; cursor:pointer; transition:background-color .2s, transform .15s}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.6; cursor:default}
+.primary{background:var(--wax); color:var(--on-wax)}
+.primary:hover{background:var(--wax-light)}
+.ghost{background:transparent; color:var(--ink); border:1px solid var(--paper-line)}
+.ghost:hover{background:var(--note-bg)}
+.small{padding:.5rem 1rem; font-size:.88rem}
+.textlink{background:none; border:0; padding:.4rem .2rem; font:inherit; font-size:.92rem; color:var(--ink-soft); text-decoration:underline; text-underline-offset:3px; cursor:pointer}
+.on-dark .textlink, a.textlink.on-dark{color:var(--snow-soft)}
+
+.how{margin-top:2rem; display:grid; gap:.7rem; padding:0; list-style:none; color:var(--snow-soft); font-size:.95rem}
+.how li{display:grid; grid-template-columns:1.2rem 1fr; gap:.6rem}
+.how li::before{content:"❄"; color:var(--gold); font-size:.85rem; line-height:1.7}
+.how strong{color:var(--snow); font-weight:700}
+
+/* Rezultatai */
+.results-head{display:flex; justify-content:space-between; align-items:baseline; gap:.5rem 1rem; flex-wrap:wrap}
+.results-head h2{font-size:1.6rem}
+#progress{font-size:.9rem; color:var(--ink-soft); font-variant-numeric:tabular-nums}
+.list{list-style:none; padding:0; margin:1rem 0 0}
+.row{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.45rem 1rem; align-items:center; padding:.9rem 0; border-top:1px dashed var(--paper-line)}
+.who{font-family:var(--f-hand); font-size:1.75rem; line-height:1.1; min-width:0; overflow-wrap:anywhere}
+.chip{font-size:.78rem; font-weight:700; border-radius:999px; padding:.2rem .65rem; border:1px solid var(--paper-line); color:var(--ink-soft); white-space:nowrap}
+.chip.done{background:var(--ok-bg); border-color:transparent; color:var(--ok)}
+.row-actions{grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:.5rem}
+.fallback{grid-column:1 / -1; font-size:.85rem}
+.groups-wrap{margin-top:1.75rem; display:grid; gap:.6rem}
+.groups-wrap + .sheet{margin-top:1rem}
+.groups{display:flex; flex-wrap:wrap; gap:.5rem}
+.gchip{font:inherit; display:grid; text-align:left; padding:.5rem .95rem; border-radius:10px; border:1px solid rgba(238,244,241,.24); background:transparent; color:var(--snow); cursor:pointer; line-height:1.25; max-width:100%; min-width:0}
+.gchip span{font-weight:700; overflow-wrap:anywhere}
+.gchip small{font-size:.75rem; color:var(--snow-soft)}
+.gchip:hover{border-color:var(--gold)}
+.gchip.active{background:var(--paper); border-color:var(--paper); color:var(--ink)}
+.gchip.active small{color:var(--ink-soft)}
+.gchip.add{border-style:dashed; color:var(--gold); align-content:center; font-weight:700}
+.group-head{display:grid; gap:.15rem; margin-bottom:1.1rem}
+input.title-input{font-family:var(--f-display); font-weight:700; font-size:1.7rem; line-height:1.2; border:0; border-bottom:1px dashed var(--paper-line); border-radius:0; background:transparent; padding:.15rem 0 .3rem}
+.group-foot{margin-top:1.25rem; border-top:1px dashed var(--paper-line); padding-top:.75rem; display:grid; gap:.75rem; justify-items:start}
+.redo{margin-top:1.25rem; border-top:1px dashed var(--paper-line); padding-top:1rem; display:grid; gap:.75rem}
+.confirm{background:var(--note-bg); border-radius:4px; padding:1rem; display:grid; gap:.75rem; font-size:.93rem}
+
+/* Vokas */
+.stage{display:flex; flex-direction:column; align-items:center; gap:1.4rem; text-align:center; padding-top:2vh; transition:opacity .5s ease, transform .5s ease}
+.stage-text{display:grid; gap:.5rem; transition:opacity .4s}
+.stage-text h1{font-size:clamp(1.8rem, 7vw, 2.4rem)}
+.stage.opening .stage-text, .stage.opening .stage-after{opacity:0}
+.stage.gone{opacity:0; transform:translateY(40px)}
+.envelope{
+  position:relative; width:min(340px, 86vw); aspect-ratio:1.55; margin-top:5.5rem; perspective:900px;
+  filter:drop-shadow(0 22px 30px rgba(0,0,0,.45));
+}
+.env-back{position:absolute; inset:0; z-index:0; border-radius:6px; background:var(--kraft-dark)}
+.env-card{
+  position:absolute; left:6%; right:6%; top:6%; bottom:8%; z-index:2; border-radius:3px;
+  background:var(--paper); color:var(--wax); display:grid; justify-items:center; align-content:start; gap:.1rem; padding:8% 8% 0;
+  transition:transform 1s cubic-bezier(.2,.75,.2,1) .55s;
+}
+.env-card small{font-family:var(--f-body); font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft)}
+.env-card span{font-family:var(--f-hand); font-size:2.1rem; line-height:1.1; overflow-wrap:anywhere}
+.env-front{
+  position:absolute; inset:0; z-index:3; border-radius:6px;
+  background:linear-gradient(170deg, var(--kraft) 0%, var(--kraft-2) 100%);
+  clip-path:polygon(0 0, 50% 44%, 100% 0, 100% 100%, 0 100%);
+  display:flex; flex-direction:column; justify-content:flex-end; align-items:center; padding:0 10% 5%; color:var(--kraft-ink);
+}
+.to-label{font-size:.66rem; letter-spacing:.22em; text-transform:uppercase; font-weight:700; opacity:.8}
+.to-name{font-family:var(--f-hand); font-weight:700; font-size:clamp(1.7rem, 8vw, 2.3rem); line-height:1.1; max-width:100%; overflow-wrap:anywhere; border-bottom:1px solid rgba(74,50,27,.35); padding:0 .6rem .1rem}
+.postmark{position:absolute; z-index:3; left:6%; bottom:9%; font-size:.55rem; letter-spacing:.14em; text-transform:uppercase; border:1px solid rgba(74,50,27,.4); border-radius:50%; width:3.4rem; height:3.4rem; display:grid; place-items:center; line-height:1.15; transform:rotate(-14deg); opacity:.55}
+.env-flap{
+  position:absolute; left:0; right:0; top:0; height:48%; z-index:4;
+  background:linear-gradient(180deg, var(--kraft-2), var(--kraft));
+  clip-path:polygon(0 0, 100% 0, 50% 100%); transform-origin:top center;
+  transition:transform .6s ease, z-index 0s linear .3s;
+}
+.seal{
+  position:absolute; left:50%; top:47%; z-index:5; width:56px; height:56px; transform:translate(-50%,-50%);
+  border-radius:47% 53% 50% 50% / 52% 48% 52% 48%; cursor:pointer;
+  background:radial-gradient(circle at 34% 30%, var(--wax-light), var(--wax) 55%, var(--wax-deep));
+  box-shadow:0 3px 6px rgba(0,0,0,.35), inset 0 -3px 6px rgba(0,0,0,.25);
+  display:grid; place-items:center; transition:transform .45s ease, opacity .45s ease;
+}
+.seal svg{width:30px; height:30px; stroke:rgba(255,226,214,.72); fill:none; stroke-width:2.2; stroke-linecap:round}
+.envelope.open .seal{transform:translate(-50%,-50%) scale(1.35) rotate(-25deg); opacity:0; pointer-events:none}
+.envelope.open .env-flap{transform:rotateX(180deg); z-index:1}
+.envelope.open .env-card{transform:translateY(-64%)}
+.stage-after{display:grid; gap:.6rem; justify-items:center; transition:opacity .3s}
+.big{font-size:1.08rem; padding:.95rem 2rem}
+.whisper{color:var(--snow-soft); font-size:.9rem}
+
+.letter{
+  position:relative; max-width:30rem; margin:4vh auto 0; background:var(--paper); color:var(--ink); color-scheme:light;
+  border-radius:4px; padding:2.6rem clamp(1.25rem, 5vw, 2.25rem) 2rem; text-align:center;
+  display:grid; gap:1.1rem; box-shadow:0 30px 70px rgba(0,0,0,.45);
+  animation:rise .8s cubic-bezier(.2,.75,.2,1) both;
+}
+.letter::before{content:""; position:absolute; inset:10px; border:1px solid var(--gold-line); border-radius:2px; pointer-events:none}
+.letter:focus{outline:none}
+.ornament{display:flex; justify-content:center; margin-bottom:-.2rem}
+.ornament svg{width:200px; max-width:72%; height:auto; stroke:var(--kraft-dark); fill:none; stroke-width:1.6; stroke-linecap:round}
+.ornament .dot{fill:var(--kraft-dark); stroke:none}
+.letter-kicker{font-size:.8rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft); font-weight:700; text-wrap:balance}
+.letter-lead{font-size:1.12rem; line-height:1.55; color:var(--ink); text-wrap:balance; margin-top:-.3rem}
+.letter-name{font-family:var(--f-display); font-weight:700; font-size:clamp(2.5rem, 12vw, 3.6rem); line-height:1.05; color:var(--wax); overflow-wrap:anywhere; text-wrap:balance}
+.rule{display:flex; align-items:center; gap:.8rem; color:var(--gold-line); justify-content:center}
+.rule::before, .rule::after{content:""; height:1px; width:3.5rem; background:var(--gold-line)}
+.rule svg{width:18px; height:18px; stroke:var(--kraft-dark); fill:none; stroke-width:2; stroke-linecap:round}
+.letter-line{font-family:var(--f-display); font-weight:700; font-size:clamp(1.25rem, 5.6vw, 1.5rem); line-height:1.3; max-width:24rem; margin-inline:auto; text-wrap:balance}
+.letter-note{background:var(--note-bg); border-radius:6px; padding:1rem 1.15rem; text-align:left; font-size:1.02rem; display:grid; gap:.35rem}
+.letter-note b{font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-soft)}
+.letter-foot{font-size:.95rem; color:var(--ink-soft); max-width:24rem; margin-inline:auto}
+.letter-sign{font-family:var(--f-display); font-style:italic; font-weight:500; font-size:1.25rem; color:var(--wax); margin-top:-.3rem}
+.after-letter{display:flex; flex-direction:column; align-items:center; gap:.4rem; margin-top:1.1rem; text-align:center}
+.pair{display:grid; grid-template-columns:repeat(auto-fit, minmax(11rem, 1fr)); gap:.75rem}
+.pair > div{display:grid; gap:.3rem}
+.sub{font-weight:500; font-size:.88rem; color:var(--ink-soft)}
+input[type=number], input[type=date]{width:100%; font:inherit; color:var(--ink); background:var(--field); border:1px solid var(--paper-line); border-radius:4px; padding:.6rem .8rem; min-height:2.9rem}
+@keyframes rise{from{opacity:0; transform:translateY(26px) scale(.97)} to{opacity:1; transform:none}}
+
+.demo-flag{background:var(--gold); color:var(--night); font-weight:700; font-size:.8rem; border-radius:999px; padding:.3rem .9rem}
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{transition:none !important; animation:none !important}
+}
+</style>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<main class="wrap">
+
+  <!-- ORGANIZATORIUS -->
+  <section id="view-org" hidden>
+    <header class="intro">
+      <p class="eyebrow">Slaptas dovanų traukimas</p>
+      <h1>Kalėdiniai vokai</h1>
+      <p class="lead">Surašyk dalyvius ir paspausk „Paruošti vokus“. Programėlė slapta paskirstys, kas kam dovanoja, o tu kiekvienam nusiųsi jo asmeninę nuorodą. Kas ką ištraukė, nematysi net tu.</p>
+    </header>
+
+    <div class="groups-wrap">
+      <p class="eyebrow">Tavo grupės</p>
+      <div class="groups" id="groups"></div>
+    </div>
+
+    <div class="sheet" id="group-sheet">
+      <div class="group-head">
+        <label for="g-title" class="sub">Grupės pavadinimas</label>
+        <input type="text" id="g-title" class="title-input" maxlength="40" placeholder="Pvz., Šeima" autocomplete="off">
+      </div>
+    <div id="setup">
+      <form id="setup-form" novalidate>
+        <div class="field">
+          <label for="names">Dalyviai <span class="hint">po vieną vardą eilutėje</span></label>
+          <textarea id="names" rows="6" spellcheck="false" placeholder="Ona&#10;Petras&#10;Rūta&#10;Jonas"></textarea>
+          <p class="count" id="names-count" aria-live="polite">Kol kas dalyvių nėra</p>
+          <p class="help" id="dat-preview" hidden></p>
+        </div>
+        <div class="field">
+          <p style="font-weight:700; font-size:.95rem; display:flex; justify-content:space-between; gap:.75rem; flex-wrap:wrap">Kalėdinis susitarimas <span class="hint">nebūtina, kiekvienas jį ras savo voke</span></p>
+          <div class="pair">
+            <div><label for="budget" class="sub">Dovanos vertė iki, €</label><input type="number" id="budget" min="1" max="10000" step="1" inputmode="numeric" placeholder="30"></div>
+            <div><label for="date" class="sub">Kada keičiamės dovanomis</label><input type="date" id="date"></div>
+          </div>
+          <label for="note" class="sub">Dar kas nors</label>
+          <input type="text" id="note" maxlength="80" placeholder="Susitinkame pas močiutę">
+        </div>
+        <details id="excl-box">
+          <summary>Kas neturėtų traukti vienas kito? <span class="hint">nebūtina</span></summary>
+          <div class="inner">
+            <p class="help">Pavyzdžiui, sutuoktiniai ar viena šeima. Vienoje eilutėje rašyk vieną grupę, vardus atskirk kableliu.</p>
+            <label for="excl" class="hint" style="font-weight:400">Grupės</label>
+            <textarea id="excl" rows="3" spellcheck="false" placeholder="Ona, Petras"></textarea>
+          </div>
+        </details>
+        <p class="error" id="setup-error" role="alert" hidden></p>
+        <div class="actions">
+          <button type="submit" class="btn primary">Paruošti vokus</button>
+          <button type="button" class="textlink" id="sample-btn">Užpildyti pavyzdžiu</button>
+          <a class="textlink" href="#pavyzdys">Kaip atrodo vokas?</a>
+        </div>
+      </form>
+    </div>
+
+    <div id="results" hidden>
+      <div class="results-head">
+        <h2>Vokai paruošti</h2>
+        <p id="progress"></p>
+      </div>
+      <p class="help" style="margin-top:.5rem">Spausk „Kopijuoti žinutę“ ir įklijuok ją tam žmogui į Messenger, SMS ar el. laišką. Gavėjų vardų čia nėra, paslaptis lieka vokuose.</p>
+      <ol class="list" id="list"></ol>
+      <div class="redo">
+        <div class="actions">
+          <button type="button" class="textlink" id="redo-btn">Keisti dalyvius ir traukti iš naujo</button>
+          <a class="textlink" href="#pavyzdys">Kaip atrodo vokas?</a>
+        </div>
+        <div class="confirm" id="redo-confirm" hidden>
+          <p><b>Ar tikrai traukti šią grupę iš naujo?</b> Jau išsiųstos šios grupės nuorodos vis tiek atsidarys su senais vardais, todėl jos dalyviams teks nusiųsti naujas. Kitų grupių tai neliečia. Jei nori traukti kitiems žmonėms, geriau spausk „+ Nauja grupė“.</p>
+          <div class="actions">
+            <button type="button" class="btn primary small" id="redo-yes">Taip, traukti iš naujo</button>
+            <button type="button" class="textlink" id="redo-no">Atšaukti</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      <div class="group-foot">
+        <button type="button" class="textlink" id="del-btn">Ištrinti šią grupę</button>
+        <div class="confirm" id="del-confirm" hidden>
+          <p id="del-text"></p>
+          <div class="actions">
+            <button type="button" class="btn primary small" id="del-yes">Taip, ištrinti</button>
+            <button type="button" class="textlink" id="del-no">Atšaukti</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ul class="how">
+      <li><span><strong>Traukiama vienu kartu.</strong> Kiekvienas dovanoja vienam žmogui ir pats gauna lygiai vieną dovaną. Savo vardo niekas neištrauks.</span></li>
+      <li><span><strong>Kiekviena nuoroda yra užklijuotas vokas.</strong> Vardas paslėptas pačioje nuorodoje, todėl ji atsidaro bet kuriame telefone, be jokios paskyros.</span></li>
+      <li><span><strong>Vardas nesikeičia.</strong> Atidarius tą pačią nuorodą dar kartą, viduje bus tas pats žmogus.</span></li>
+      <li><span><strong>Kelios grupės.</strong> Šeimai, draugams ar darbui susikurk atskiras grupes. Jos saugomos šiame telefone ar kompiuteryje, o išsiųstos nuorodos veikia visada, net ištrynus grupę.</span></li>
+    </ul>
+  </section>
+
+  <!-- DALYVIO VOKAS -->
+  <section id="view-env" hidden>
+    <div class="stage" id="stage">
+      <div class="stage-text">
+        <p class="eyebrow">Kalėdų paštas · 2026</p>
+        <h1>Tau atkeliavo vokas</h1>
+        <p class="demo-flag" id="demo-flag" hidden>Tai tik pavyzdys</p>
+      </div>
+      <div class="envelope" id="envelope">
+        <div class="env-back"></div>
+        <div class="env-card" aria-hidden="true"><small>Slaptoji misija</small><span id="card-name"></span></div>
+        <div class="env-front">
+          <p class="to-label">Asmeniškai</p>
+          <p class="to-name" id="env-to"></p>
+        </div>
+        <div class="postmark" aria-hidden="true">Kalėdų<br>paštas</div>
+        <div class="env-flap"></div>
+        <div class="seal" id="seal" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2 2.5M12 2l2 2.5M12 22l-2-2.5M12 22l2-2.5"/></svg>
+        </div>
+      </div>
+      <div class="stage-after">
+        <button type="button" class="btn primary big" id="open-btn">Atplėšti voką</button>
+        <p class="whisper" id="whisper">Atplėšk, kai niekas nežiūri per petį.</p>
+      </div>
+    </div>
+
+    <div id="letter-wrap" hidden>
+      <article class="letter" id="letter" tabindex="-1" aria-live="polite">
+        <div class="ornament" aria-hidden="true">
+          <svg viewBox="0 0 240 64">
+            <path d="M8 32h70M162 32h70"/>
+            <circle class="dot" cx="94" cy="21" r="2.6"/><circle class="dot" cx="146" cy="21" r="2.6"/>
+            <circle class="dot" cx="100" cy="46" r="2"/><circle class="dot" cx="140" cy="46" r="2"/>
+            <circle cx="120" cy="32" r="15"/>
+            <path d="M120 8v48M96 32h48M103 15l34 34M137 15l-34 34"/>
+          </svg>
+        </div>
+        <p class="letter-kicker">Tavo slaptoji Kalėdų misija</p>
+        <p class="letter-lead">Šiemet kalėdinę dovaną ruošti tau lemta…</p>
+        <p class="letter-name" id="r-name"></p>
+        <div class="rule" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/></svg></div>
+        <p class="letter-line">Dovana nebūtinai turi būti didelė. Svarbiausia, kad ją renkant būtų galvota apie žmogų.</p>
+        <div class="letter-note" id="r-note" hidden><b>Kalėdinis susitarimas</b><div id="r-note-lines" style="display:grid; gap:.3rem"></div></div>
+        <p class="letter-foot">Šį vardą išsaugok paslaptyje iki pat Kalėdų!</p>
+        <p class="letter-sign">Smagaus dovanos ieškojimo!</p>
+      </article>
+      <div class="after-letter on-dark">
+        <p class="whisper">Prie šio voko galėsi sugrįžti bet kada.</p>
+        <button type="button" class="textlink" id="hide-btn">Paslėpti vardą</button>
+        <a class="textlink" href="#" id="demo-back" hidden>Grįžti į organizatoriaus puslapį</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUGADINTA NUORODA -->
+  <section id="view-bad" hidden>
+    <div class="sheet">
+      <p class="eyebrow" style="color:var(--wax)">Kalėdų paštas</p>
+      <h2 style="font-size:1.7rem; margin-top:.4rem">Šis vokas atkeliavo nepilnas</h2>
+      <p style="margin-top:.75rem">Greičiausiai nuoroda nukopijuota ne visa. Paprašyk organizatoriaus atsiųsti ją dar kartą ir atidaryk visą, nuo pradžios iki galo.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===== Pagrindinė logika (be serverio) ===== */
+const BASE_URL = "https://claude.ai/artifact/U7SqouNdVSkYDXKp8tjUe8";  // tikroji puslapio nuoroda
+const SEP = "\u001f";
+const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+const MONTHS = ["sausio","vasario","kovo","balandžio","gegužės","birželio","liepos","rugpjūčio","rugsėjo","spalio","lapkričio","gruodžio"];
+
+/* Vardo naudininkas (kam?): Tomas → Tomui, Rūta → Rūtai, Aistė → Aistei, Kęstutis → Kęstučiui */
+const DAT_RULES = [[/tis$/,"čiui"],[/dis$/,"džiui"],[/tys$/,"čiui"],[/dys$/,"džiui"],[/ius$/,"iui"],[/ias$/,"iui"],[/ys$/,"iui"],[/is$/,"iui"],[/as$/,"ui"],[/us$/,"ui"],[/ė$/,"ei"],[/a$/,"ai"]];
+function dativeWord(w){
+  if(w.length < 3 || /[.\d]/.test(w)) return w;
+  const lower = w.toLocaleLowerCase("lt");
+  for(const [re, end] of DAT_RULES){
+    const m = lower.match(re);
+    if(m){
+      let res = w.slice(0, w.length - m[0].length) + end;
+      if(w === w.toLocaleUpperCase("lt")) res = res.toLocaleUpperCase("lt");
+      return res;
+    }
+  }
+  return w;
+}
+function dativeName(name){ return name.split(" ").map(part => part.split("-").map(dativeWord).join("-")).join(" "); }
+
+/* Kalėdinio susitarimo eilutės voke */
+function agreementLines(budget, date, extra){
+  const out = [];
+  const b = parseFloat(String(budget || "").replace(",", "."));
+  if(b > 0) out.push(`Dovanos vertė – iki ${Number.isInteger(b) ? b : b.toFixed(2).replace(".", ",")} €.`);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || "");
+  if(m) out.push(`Dovanomis keičiamės ${MONTHS[+m[2] - 1]} ${+m[3]} d.`);
+  const e = cleanName(extra || "").slice(0, 80);
+  if(e) out.push(/[.!?…]$/.test(e) ? e : e + ".");
+  return out.join("\n");
+}
+
+function randInt(n){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+function shuffle(arr){ for(let i = arr.length - 1; i > 0; i--){ const j = randInt(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+function cleanName(s){
+  return s.replace(/[\u0000-\u001f\u007f]/g, "")
+          .replace(/^\s*(?:\d+[.)]|[-–•*])\s*/, "")
+          .replace(/\s+/g, " ").trim();
+}
+/* Eilutė „Vardas“ arba „Vardas / Kam“ (jei reikia pataisyti linksnį) */
+function parseEntries(text){
+  return text.split(/\r?\n/).map(line => {
+    const slash = line.indexOf("/");
+    const name = cleanName(slash < 0 ? line : line.slice(0, slash));
+    if(!name) return null;
+    const own = slash < 0 ? "" : cleanName(line.slice(slash + 1));
+    return { name, dat: own || dativeName(name) };
+  }).filter(Boolean);
+}
+function parseNames(text){ return parseEntries(text).map(e => e.name); }
+const keyOf = s => s.toLocaleLowerCase("lt");
+
+function parseExclusions(text, names){
+  const idx = new Map(names.map((n, i) => [keyOf(n), i]));
+  const blocked = new Set();
+  for(const line of text.split(/\r?\n/)){
+    if(!line.trim()) continue;
+    const parts = line.split(/[,;+]|\s+ir\s+/).map(cleanName).filter(Boolean);
+    if(parts.length < 2) return { error: `Eilutėje „${line.trim()}“ tik vienas vardas. Įrašyk bent du, atskirtus kableliu.` };
+    const ids = [];
+    for(const p of parts){
+      const i = idx.get(keyOf(p));
+      if(i === undefined) return { error: `Grupėse yra vardas „${p}“, kurio nėra dalyvių sąraše.` };
+      ids.push(i);
+    }
+    for(const a of ids) for(const b of ids) if(a !== b) blocked.add(a + "|" + b);
+  }
+  return { blocked };
+}
+
+/* Gavėjų paskirstymas: p[i] = kam dovanoja i-tasis. Pirmiausia bandomas vienas didelis ratas (be „apsikeitimų“ poromis). */
+function draw(n, blocked){
+  blocked = blocked || new Set();
+  const ok = (i, j) => i !== j && !blocked.has(i + "|" + j);
+  for(let t = 0; t < 4000; t++){
+    const p = [...Array(n).keys()];
+    for(let i = n - 1; i > 0; i--){ const j = randInt(i); [p[i], p[j]] = [p[j], p[i]]; } // Sattolo
+    if(p.every((r, i) => ok(i, r))) return p;
+  }
+  const res = new Array(n), used = new Array(n).fill(false), order = shuffle([...Array(n).keys()]);
+  let steps = 0;
+  function bt(k){
+    if(k === n) return true;
+    if(++steps > 300000) return false;
+    const i = order[k];
+    for(const j of shuffle([...Array(n).keys()])){
+      if(!used[j] && ok(i, j)){ used[j] = true; res[i] = j; if(bt(k + 1)) return true; used[j] = false; }
+    }
+    return false;
+  }
+  return bt(0) ? res : null;
+}
+
+/* Voko užklijavimas: vardai paslepiami nuorodoje (ne šifras, bet iš akies neperskaitoma) */
+function prng(seed){
+  return function(){
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return (t ^ (t >>> 14)) >>> 0;
+  };
+}
+function xorBytes(data, s0, s1){ const r = prng(((s0 << 8) | s1) ^ 0x5EED1225); return data.map(b => b ^ (r() & 255)); }
+function checksum(bytes){ let c = 7; for(const b of bytes) c = (c * 31 + b) & 255; return c; }
+function b62enc(bytes){ let n = 0n; for(const b of bytes) n = (n << 8n) | BigInt(b); let s = ""; while(n > 0n){ s = B62[Number(n % 62n)] + s; n /= 62n; } return s || "0"; }
+function b62dec(s){
+  let n = 0n;
+  for(const ch of s){ const i = B62.indexOf(ch); if(i < 0) return null; n = n * 62n + BigInt(i); }
+  const out = []; while(n > 0n){ out.unshift(Number(n & 255n)); n >>= 8n; }
+  return new Uint8Array(out);
+}
+function sealEnvelope(giver, recipient, note){
+  const payload = new TextEncoder().encode(["2", giver, recipient, note || ""].join(SEP));
+  const salt = crypto.getRandomValues(new Uint8Array(2));
+  const enc = xorBytes(payload, salt[0], salt[1]);
+  return "v-" + b62enc(new Uint8Array([1, salt[0], salt[1], ...enc, checksum(payload)]));
+}
+function openEnvelope(hash){
+  const h = String(hash || "").replace(/^#/, "");
+  if(!h.startsWith("v-")) return null;
+  const bytes = b62dec(h.slice(2));
+  if(!bytes || bytes.length < 6 || bytes[0] !== 1) return null;
+  const payload = xorBytes(bytes.slice(3, -1), bytes[1], bytes[2]);
+  if(checksum(payload) !== bytes[bytes.length - 1]) return null;
+  let text; try{ text = new TextDecoder("utf-8", { fatal: true }).decode(payload); }catch(e){ return null; }
+  const parts = text.split(SEP);
+  if(parts.length !== 4 || (parts[0] !== "1" && parts[0] !== "2") || !parts[1] || !parts[2]) return null;
+  return { giver: parts[1], recipient: parts[2], note: parts[3], salt: (bytes[1] << 8) | bytes[2] };
+}
+
+/* Patikrina sąrašą ir paruošia vokus. Grąžina {envelopes} arba {error}. */
+function prepare(namesText, exclText, note){
+  const entries = parseEntries(namesText);
+  const names = entries.map(e => e.name);
+  if(names.length < 3) return { error: "Reikia bent 3 dalyvių. Su dviem kiekvienas iškart žinotų, ką ištraukė." };
+  const seen = new Set();
+  for(const n of names){
+    if(seen.has(keyOf(n))) return { error: `Vardas „${n}“ įrašytas du kartus. Pridėk pavardės raidę, pvz. „${n} K.“` };
+    seen.add(keyOf(n));
+  }
+  const ex = parseExclusions(exclText || "", names);
+  if(ex.error) return { error: ex.error };
+  const p = draw(names.length, ex.blocked);
+  if(!p) return { error: "Su tokiomis grupėmis vokų paskirstyti nepavyksta. Sumažink grupių arba pridėk dalyvių." };
+  const cleanNote = String(note || "").split("\n").map(cleanName).filter(Boolean).join("\n").slice(0, 220);
+  return { envelopes: entries.map((g, i) => ({ giver: g.name, hash: sealEnvelope(g.dat, entries[p[i]].dat, cleanNote) })) };
+}
+
+/* ===== Sąsaja ===== */
+const $ = id => document.getElementById(id);
+const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Grupės: visos saugomos šiame įrenginyje; „state“ = šiuo metu atidaryta grupė */
+const STORE = "kaledu-vokai-grupes", OLD_STORE = "kaledu-vokai-v1";
+function newGroup(title){
+  return { id: Date.now().toString(36) + randInt(1e9).toString(36), title: title || "", names: "", budget: "", date: "", note: "", excl: "", envelopes: null, copied: {} };
+}
+function loadStore(){
+  try{
+    const s = JSON.parse(localStorage.getItem(STORE));
+    if(s && Array.isArray(s.groups) && s.groups.length) return s;
+  }catch(e){}
+  const first = newGroup("");
+  try{ // perkeliama ankstesnės versijos vienintelė grupė
+    const old = JSON.parse(localStorage.getItem(OLD_STORE));
+    if(old){ for(const k of ["names", "budget", "date", "note", "excl", "envelopes", "copied"]) if(old[k] != null) first[k] = old[k]; if(old.envelopes) first.title = "Mano grupė"; }
+  }catch(e){}
+  return { groups: [first], current: first.id };
+}
+let store = loadStore();
+let state = store.groups.find(g => g.id === store.current) || store.groups[0];
+function saveState(){ try{ localStorage.setItem(STORE, JSON.stringify(store)); }catch(e){} }
+function plural(n, one, few, many){ const a = n % 10, b = n % 100; return (a === 1 && b !== 11) ? one : (a >= 2 && (b < 10 || b >= 20)) ? few : many; }
+const groupTitle = g => g.title.trim() || "Be pavadinimo";
+function selectGroup(id){ state = store.groups.find(g => g.id === id) || store.groups[0]; store.current = state.id; saveState(); renderOrganizer(); }
+function renderGroups(){
+  const bar = $("groups"); bar.textContent = "";
+  for(const g of store.groups){
+    const b = document.createElement("button"); b.type = "button"; b.className = "gchip" + (g === state ? " active" : "");
+    b.setAttribute("aria-pressed", g === state ? "true" : "false");
+    const t = document.createElement("span"); t.textContent = groupTitle(g);
+    const s = document.createElement("small");
+    const n = g.envelopes ? g.envelopes.length : 0;
+    s.textContent = n ? `${n} ${plural(n, "vokas", "vokai", "vokų")}` : "ruošiama";
+    b.append(t, s); b.addEventListener("click", () => selectGroup(g.id)); bar.append(b);
+  }
+  const add = document.createElement("button"); add.type = "button"; add.className = "gchip add"; add.textContent = "+ Nauja grupė";
+  add.addEventListener("click", () => { const g = newGroup(""); store.groups.push(g); selectGroup(g.id); $("g-title").focus(); });
+  bar.append(add);
+}
+
+/* Nuorodos veda ten, kur programėlė atidaryta; Claude rėmelyje – į Claude puslapį */
+const ON_CLAUDE = /claude|anthropic|usercontent/i.test(location.hostname) || location.protocol === "data:";
+function linkFor(hash){ return ((ON_CLAUDE && BASE_URL) || location.href.split("#")[0]) + "#" + hash; }
+function messageFor(hash){ return "Labas! Tau paruoštas kalėdinis vokas. Atplėšk jį čia (nuoroda skirta tik tau, niekam jos nerodyk):\n" + linkFor(hash); }
+
+function showView(id){ for(const v of ["view-org", "view-env", "view-bad"]) $(v).hidden = v !== id; window.scrollTo(0, 0); }
+
+function countNames(){
+  const entries = parseEntries($("names").value), n = entries.length, pv = $("dat-preview");
+  pv.hidden = n === 0;
+  pv.textContent = n ? `Vokuose vardai bus parašyti taip: ${entries.map(e => e.dat).join(", ")}. Jei kuris netaisyklingas, eilutėje parašyk „Vardas / Kam“, pvz. „Rūta / Rūtai“.` : "";
+  $("names-count").textContent = n === 0 ? "Kol kas dalyvių nėra" : n === 1 ? "1 dalyvis" : (n % 10 === 0 || (n % 100 >= 11 && n % 100 <= 19)) ? `${n} dalyvių` : n % 10 === 1 ? `${n} dalyvis` : `${n} dalyviai`;
+}
+
+function renderOrganizer(){
+  showView("view-org");
+  renderGroups();
+  $("g-title").value = state.title; $("del-confirm").hidden = true; $("setup-error").hidden = true;
+  $("excl-box").open = false;
+  $("names").value = state.names; $("note").value = state.note; $("excl").value = state.excl;
+  $("budget").value = state.budget; $("date").value = state.date;
+  if(state.excl) $("excl-box").open = true;
+  countNames();
+  const has = Array.isArray(state.envelopes) && state.envelopes.length;
+  $("setup").hidden = !!has; $("results").hidden = !has; $("redo-confirm").hidden = true;
+  if(has) renderList();
+}
+
+function renderList(){
+  const list = $("list"); list.textContent = "";
+  for(const env of state.envelopes){
+    const li = document.createElement("li"); li.className = "row";
+    const who = document.createElement("span"); who.className = "who"; who.textContent = env.giver;
+    const chip = document.createElement("span"); chip.className = "chip";
+    const acts = document.createElement("div"); acts.className = "row-actions";
+    const bMsg = document.createElement("button"); bMsg.type = "button"; bMsg.className = "btn primary small"; bMsg.textContent = "Kopijuoti žinutę";
+    const bLink = document.createElement("button"); bLink.type = "button"; bLink.className = "btn ghost small"; bLink.textContent = "Tik nuorodą";
+    const fb = document.createElement("textarea"); fb.className = "fallback"; fb.rows = 3; fb.readOnly = true; fb.hidden = true;
+    fb.setAttribute("aria-label", "Nuoroda dalyviui " + env.giver);
+    const paint = () => { const d = !!state.copied[env.giver]; chip.textContent = d ? "Nukopijuota" : "Dar nesiųsta"; chip.classList.toggle("done", d); };
+    const copy = (text, btn, label) => {
+      const done = () => { state.copied[env.giver] = true; saveState(); paint(); progress(); btn.textContent = "Nukopijuota ✓"; setTimeout(() => btn.textContent = label, 1800); };
+      const fallback = () => { fb.hidden = false; fb.value = text; fb.focus(); fb.select(); btn.textContent = "Pažymėta, kopijuok"; state.copied[env.giver] = true; saveState(); paint(); progress(); };
+      try{ navigator.clipboard.writeText(text).then(done, fallback); }catch(e){ fallback(); }
+    };
+    bMsg.addEventListener("click", () => copy(messageFor(env.hash), bMsg, "Kopijuoti žinutę"));
+    bLink.addEventListener("click", () => copy(linkFor(env.hash), bLink, "Tik nuorodą"));
+    acts.append(bMsg, bLink); li.append(who, chip, acts, fb); list.append(li); paint();
+  }
+  progress();
+}
+function progress(){
+  const total = state.envelopes.length, done = state.envelopes.filter(e => state.copied[e.giver]).length;
+  $("progress").textContent = done === total ? `Visi ${total} vokai nukopijuoti` : `Nukopijuota ${done} iš ${total}`;
+}
+
+/* Vokas */
+let openTimer = null;
+function renderEnvelope(d, demo){
+  showView("view-env");
+  clearTimeout(openTimer);
+  $("env-to").textContent = d.giver; $("card-name").textContent = d.recipient;
+  $("r-name").textContent = d.recipient;
+  const lines = String(d.note || "").split("\n").filter(Boolean), box = $("r-note-lines");
+  box.textContent = "";
+  for(const l of lines){ const p = document.createElement("p"); p.textContent = l.replace(/(\d) (d\.|€)/g, "$1 $2"); box.append(p); }
+  $("r-note").hidden = lines.length === 0;
+  $("demo-flag").hidden = !demo; $("demo-back").hidden = !demo;
+  let opened = false; try{ opened = !demo && localStorage.getItem("kv-open-" + d.salt) === "1"; }catch(e){}
+  resetEnvelope(opened);
+  $("open-btn").onclick = () => tear(d, demo);
+  $("seal").onclick = () => tear(d, demo);
+}
+function resetEnvelope(opened){
+  $("letter-wrap").hidden = true; $("stage").hidden = false;
+  $("stage").classList.remove("opening", "gone"); $("envelope").classList.remove("open");
+  $("open-btn").disabled = false;
+  $("open-btn").textContent = opened ? "Atverti voką dar kartą" : "Atplėšti voką";
+  $("whisper").textContent = opened ? "Šį voką jau atplėšei. Viduje tas pats vardas." : "Atplėšk, kai niekas nežiūri per petį.";
+}
+function tear(d, demo){
+  if($("open-btn").disabled) return;
+  $("open-btn").disabled = true;
+  if(!demo){ try{ localStorage.setItem("kv-open-" + d.salt, "1"); }catch(e){} }
+  $("envelope").classList.add("open"); $("stage").classList.add("opening");
+  openTimer = setTimeout(() => {
+    $("stage").classList.add("gone");
+    openTimer = setTimeout(() => { $("stage").hidden = true; $("letter-wrap").hidden = false; window.scrollTo(0, 0); $("letter").focus({ preventScroll: true }); }, reduceMotion ? 0 : 450);
+  }, reduceMotion ? 0 : 2000);
+}
+
+function route(){
+  const h = location.hash.replace(/^#/, "");
+  if(h === "pavyzdys") return renderEnvelope({ giver: "Tau", recipient: "Kalėdų Seneliui", note: "Dovanos vertė – iki 30 €.\nDovanomis keičiamės gruodžio 24 d.", salt: 1 }, true);
+  if(h.startsWith("v-")){ const d = openEnvelope(h); return d ? renderEnvelope(d, false) : showView("view-bad"); }
+  renderOrganizer();
+}
+
+/* Įvykiai */
+$("g-title").addEventListener("input", () => { state.title = $("g-title").value; saveState(); renderGroups(); });
+$("del-btn").addEventListener("click", () => {
+  $("del-text").textContent = `Grupė „${groupTitle(state)}“ dings iš šio sąrašo. Jau išsiųsti vokai vis tiek atsidarys, bet jų nuorodų čia nebebus.`;
+  $("del-confirm").hidden = false; $("del-yes").focus();
+});
+$("del-no").addEventListener("click", () => { $("del-confirm").hidden = true; });
+$("del-yes").addEventListener("click", () => {
+  store.groups = store.groups.filter(g => g !== state);
+  if(!store.groups.length) store.groups.push(newGroup(""));
+  selectGroup(store.groups[store.groups.length - 1].id);
+});
+$("names").addEventListener("input", () => { state.names = $("names").value; saveState(); countNames(); });
+$("note").addEventListener("input", () => { state.note = $("note").value; saveState(); });
+$("excl").addEventListener("input", () => { state.excl = $("excl").value; saveState(); });
+$("budget").addEventListener("input", () => { state.budget = $("budget").value; saveState(); });
+$("date").addEventListener("input", () => { state.date = $("date").value; saveState(); });
+$("sample-btn").addEventListener("click", () => {
+  $("names").value = "Ona\nTomas\nRūta\nJonas\nAistė\nKęstutis";
+  $("budget").value = "30"; $("date").value = new Date().getFullYear() + "-12-24"; $("note").value = "";
+  $("excl").value = "Ona, Tomas"; $("excl-box").open = true;
+  if(!state.title.trim()) $("g-title").value = "Bandymas";
+  for(const id of ["g-title", "names", "note", "excl", "budget", "date"]) $(id).dispatchEvent(new Event("input"));
+});
+$("setup-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const r = prepare($("names").value, $("excl").value, agreementLines($("budget").value, $("date").value, $("note").value));
+  const err = $("setup-error");
+  if(r.error){ err.textContent = r.error; err.hidden = false; return; }
+  err.hidden = true;
+  state.envelopes = r.envelopes; state.copied = {}; saveState();
+  renderOrganizer();
+});
+$("redo-btn").addEventListener("click", () => { $("redo-confirm").hidden = false; $("redo-yes").focus(); });
+$("redo-no").addEventListener("click", () => { $("redo-confirm").hidden = true; });
+$("redo-yes").addEventListener("click", () => { state.envelopes = null; state.copied = {}; saveState(); renderOrganizer(); $("names").focus(); });
+$("hide-btn").addEventListener("click", () => resetEnvelope(true));
+window.addEventListener("hashchange", route);
+route();
+
+/* Sniegas */
+(function(){
+  const c = $("snow"), ctx = c.getContext("2d"); if(!ctx) return;
+  const color = getComputedStyle(document.documentElement).getPropertyValue("--snow").trim() || "#eef4f1";
+  let w = 0, h = 0, flakes = [];
+  function size(){
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    w = c.clientWidth; h = c.clientHeight; c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(Math.min(110, Math.max(35, w * h / 11000)));
+    while(flakes.length < n) flakes.push({ x: Math.random() * w, y: Math.random() * h, r: .6 + Math.random() * 2.2, s: .25 + Math.random() * .55, d: Math.random() * 6.28 });
+    flakes.length = n;
+    if(reduceMotion) paint();
+  }
+  function paint(){
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = color;
+    for(const f of flakes){ ctx.globalAlpha = .18 + f.r / 4; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); }
+  }
+  function frame(){
+    for(const f of flakes){
+      f.y += f.s * (.6 + f.r * .35); f.x += Math.sin(f.y / 45 + f.d) * .35;
+      if(f.y > h + 4){ f.y = -4; f.x = Math.random() * w; }
+    }
+    paint(); requestAnimationFrame(frame);
+  }
+  window.addEventListener("resize", size); size();
+  if(!reduceMotion) requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
