@@ -133,6 +133,10 @@ details .inner{display:grid; gap:.5rem; margin-top:.6rem}
 .group-head{display:grid; gap:.15rem; margin-bottom:1.1rem}
 input.title-input{font-family:var(--f-display); font-weight:700; font-size:1.7rem; line-height:1.2; border:0; border-bottom:1px dashed var(--paper-line); border-radius:0; background:transparent; padding:.15rem 0 .3rem}
 .group-foot{margin-top:1.25rem; border-top:1px dashed var(--paper-line); padding-top:.75rem; display:grid; gap:.75rem; justify-items:start}
+.backup{margin-top:1rem; border-top:1px dashed var(--paper-line); padding-top:1rem; display:grid; gap:.5rem; justify-items:start}
+.backup .fallback{width:100%}
+.moved{background:var(--gold); color:var(--night); border-radius:8px; padding:.75rem 1rem; font-weight:500; font-size:.95rem}
+.moved a{color:var(--night); font-weight:700}
 .redo{margin-top:1.25rem; border-top:1px dashed var(--paper-line); padding-top:1rem; display:grid; gap:.75rem}
 .confirm{background:var(--note-bg); border-radius:4px; padding:1rem; display:grid; gap:.75rem; font-size:.93rem}
 
@@ -229,7 +233,8 @@ input[type=number], input[type=date]{width:100%; font:inherit; color:var(--ink);
     <header class="intro">
       <p class="eyebrow">Slaptas dovanų traukimas</p>
       <h1>Kalėdiniai vokai</h1>
-      <p class="lead">Surašyk dalyvius ir paspausk „Paruošti vokus“. Programėlė slapta paskirstys, kas kam dovanoja, o tu kiekvienam nusiųsi jo asmeninę nuorodą. Kas ką ištraukė, nematysi net tu.</p>
+      <p class="lead">Surašyk dalyvius ir paspausk „Paruošti vokus“. Programėlė slapta paskirstys, kas kam dovanoja, o tu kiekvienam nusiųsi jo asmeninį voką. Tavo sąraše gavėjų vardai nerodomi.</p>
+      <p class="moved" id="moved" hidden>Programėlė persikėlė į <a href="https://vskaizgiriene-blip.github.io/kalediniai-vokai/" target="_blank" rel="noopener">vskaizgiriene-blip.github.io/kalediniai-vokai</a>. Traukite ten: tada dalyviams nereikės jokio Claude prisijungimo.</p>
     </header>
 
     <div class="groups-wrap">
@@ -262,8 +267,8 @@ input[type=number], input[type=date]{width:100%; font:inherit; color:var(--ink);
         <details id="excl-box">
           <summary>Kas neturėtų traukti vienas kito? <span class="hint">nebūtina</span></summary>
           <div class="inner">
-            <p class="help">Pavyzdžiui, sutuoktiniai ar viena šeima. Vienoje eilutėje rašyk vieną grupę, vardus atskirk kableliu.</p>
-            <label for="excl" class="hint" style="font-weight:400">Grupės</label>
+            <p class="help">Pavyzdžiui, sutuoktiniai ar viena šeima. Vienoje eilutėje rašyk žmones, kurie neturėtų traukti vienas kito, vardus atskirk kableliu.</p>
+            <label for="excl" class="hint" style="font-weight:400">Poros ir šeimos</label>
             <textarea id="excl" rows="3" spellcheck="false" placeholder="Ona, Petras"></textarea>
           </div>
         </details>
@@ -281,8 +286,13 @@ input[type=number], input[type=date]{width:100%; font:inherit; color:var(--ink);
         <h2>Vokai paruošti</h2>
         <p id="progress"></p>
       </div>
-      <p class="help" style="margin-top:.5rem">Spausk „Kopijuoti žinutę“ ir įklijuok ją tam žmogui į Messenger, SMS ar el. laišką. Gavėjų vardų čia nėra, paslaptis lieka vokuose.</p>
+      <p class="help" style="margin-top:.5rem" id="send-help">Spausk „Kopijuoti žinutę“ ir įklijuok ją tam žmogui į Messenger, SMS ar el. laišką. Gavėjų vardų čia nėra, paslaptis lieka vokuose.</p>
       <ol class="list" id="list"></ol>
+      <div class="backup">
+        <button type="button" class="btn ghost small" id="backup-btn">Kopijuoti visų nuorodų sąrašą</button>
+        <p class="help">Išsisaugok jį, pvz., telefono užrašuose. Jei naršyklė kada nors išvalytų duomenis, nuorodų neprarasi.</p>
+        <textarea class="fallback" id="backup-fb" rows="5" readonly hidden aria-label="Visų nuorodų sąrašas"></textarea>
+      </div>
       <div class="redo">
         <div class="actions">
           <button type="button" class="textlink" id="redo-btn">Keisti dalyvius ir traukti iš naujo</button>
@@ -322,7 +332,7 @@ input[type=number], input[type=date]{width:100%; font:inherit; color:var(--ink);
   <section id="view-env" hidden>
     <div class="stage" id="stage">
       <div class="stage-text">
-        <p class="eyebrow">Kalėdų paštas · 2026</p>
+        <p class="eyebrow" id="env-year">Kalėdų paštas</p>
         <h1>Tau atkeliavo vokas</h1>
         <p class="demo-flag" id="demo-flag" hidden>Tai tik pavyzdys</p>
       </div>
@@ -450,7 +460,7 @@ function parseExclusions(text, names){
     const ids = [];
     for(const p of parts){
       const i = idx.get(keyOf(p));
-      if(i === undefined) return { error: `Grupėse yra vardas „${p}“, kurio nėra dalyvių sąraše.` };
+      if(i === undefined) return { error: `Skiltyje „Kas neturėtų traukti vienas kito?“ yra vardas „${p}“, kurio nėra dalyvių sąraše.` };
       ids.push(i);
     }
     for(const a of ids) for(const b of ids) if(a !== b) blocked.add(a + "|" + b);
@@ -531,7 +541,7 @@ function prepare(namesText, exclText, note){
   const ex = parseExclusions(exclText || "", names);
   if(ex.error) return { error: ex.error };
   const p = draw(names.length, ex.blocked);
-  if(!p) return { error: "Su tokiomis grupėmis vokų paskirstyti nepavyksta. Sumažink grupių arba pridėk dalyvių." };
+  if(!p) return { error: "Su tiek apribojimų „kas neturėtų traukti vienas kito“ vokų paskirstyti nepavyksta. Pašalink kurią nors porą arba pridėk dalyvių." };
   const cleanNote = String(note || "").split("\n").map(cleanName).filter(Boolean).join("\n").slice(0, 220);
   return { envelopes: entries.map((g, i) => ({ giver: g.name, hash: sealEnvelope(g.dat, entries[p[i]].dat, cleanNote) })) };
 }
@@ -581,7 +591,13 @@ function renderGroups(){
 /* Nuorodos veda ten, kur programėlė atidaryta; Claude rėmelyje – į Claude puslapį */
 const ON_CLAUDE = /claude|anthropic|usercontent/i.test(location.hostname) || location.protocol === "data:";
 function linkFor(hash){ return ((ON_CLAUDE && BASE_URL) || location.href.split("#")[0]) + "#" + hash; }
-function messageFor(hash){ return "Labas! Tau paruoštas kalėdinis vokas. Atplėšk jį čia (nuoroda skirta tik tau, niekam jos nerodyk):\n" + linkFor(hash); }
+const MSG_TEXT = "Labas! Tau paruoštas kalėdinis vokas. Atplėšk jį čia (nuoroda skirta tik tau, niekam jos nerodyk):";
+function messageFor(hash){ return MSG_TEXT + "\n" + linkFor(hash); }
+/* Telefono „Dalintis“ langas (Messenger, SMS…); Claude rėmelyje jo nėra */
+const CAN_SHARE = !ON_CLAUDE && typeof navigator.share === "function";
+function copyText(text, onDone, onFail){
+  try{ navigator.clipboard.writeText(text).then(onDone, onFail); }catch(e){ onFail(); }
+}
 
 function showView(id){ for(const v of ["view-org", "view-env", "view-bad"]) $(v).hidden = v !== id; window.scrollTo(0, 0); }
 
@@ -613,25 +629,42 @@ function renderList(){
     const who = document.createElement("span"); who.className = "who"; who.textContent = env.giver;
     const chip = document.createElement("span"); chip.className = "chip";
     const acts = document.createElement("div"); acts.className = "row-actions";
-    const bMsg = document.createElement("button"); bMsg.type = "button"; bMsg.className = "btn primary small"; bMsg.textContent = "Kopijuoti žinutę";
-    const bLink = document.createElement("button"); bLink.type = "button"; bLink.className = "btn ghost small"; bLink.textContent = "Tik nuorodą";
+    const mk = (cls, label) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn small " + cls; b.textContent = label; return b; };
+    const bShare = CAN_SHARE ? mk("primary", "Siųsti") : null;
+    const bMsg = mk(CAN_SHARE ? "ghost" : "primary", "Kopijuoti žinutę");
+    const bLink = CAN_SHARE ? null : mk("ghost", "Tik nuorodą");
     const fb = document.createElement("textarea"); fb.className = "fallback"; fb.rows = 3; fb.readOnly = true; fb.hidden = true;
     fb.setAttribute("aria-label", "Nuoroda dalyviui " + env.giver);
-    const paint = () => { const d = !!state.copied[env.giver]; chip.textContent = d ? "Nukopijuota" : "Dar nesiųsta"; chip.classList.toggle("done", d); };
-    const copy = (text, btn, label) => {
-      const done = () => { state.copied[env.giver] = true; saveState(); paint(); progress(); btn.textContent = "Nukopijuota ✓"; setTimeout(() => btn.textContent = label, 1800); };
-      const fallback = () => { fb.hidden = false; fb.value = text; fb.focus(); fb.select(); btn.textContent = "Pažymėta, kopijuok"; state.copied[env.giver] = true; saveState(); paint(); progress(); };
-      try{ navigator.clipboard.writeText(text).then(done, fallback); }catch(e){ fallback(); }
+    const paint = () => {
+      const v = state.copied[env.giver];
+      chip.textContent = v === "shared" ? "Išsiųsta" : v ? "Nukopijuota" : "Dar nesiųsta";
+      chip.classList.toggle("done", !!v);
     };
+    const mark = v => { if(state.copied[env.giver] !== "shared") state.copied[env.giver] = v; saveState(); paint(); progress(); renderGroups(); };
+    const copy = (text, btn, label) => copyText(text,
+      () => { mark("copied"); btn.textContent = "Nukopijuota ✓"; setTimeout(() => btn.textContent = label, 1800); },
+      () => { fb.hidden = false; fb.value = text; fb.focus(); fb.select(); btn.textContent = "Pažymėta, kopijuok"; mark("copied"); });
+    if(bShare) bShare.addEventListener("click", () => {
+      navigator.share({ title: "Kalėdinis vokas", text: MSG_TEXT, url: linkFor(env.hash) })
+        .then(() => mark("shared"), () => {});
+    });
     bMsg.addEventListener("click", () => copy(messageFor(env.hash), bMsg, "Kopijuoti žinutę"));
-    bLink.addEventListener("click", () => copy(linkFor(env.hash), bLink, "Tik nuorodą"));
-    acts.append(bMsg, bLink); li.append(who, chip, acts, fb); list.append(li); paint();
+    if(bLink) bLink.addEventListener("click", () => copy(linkFor(env.hash), bLink, "Tik nuorodą"));
+    acts.append(...[bShare, bMsg, bLink].filter(Boolean)); li.append(who, chip, acts, fb); list.append(li); paint();
   }
+  $("send-help").textContent = CAN_SHARE
+    ? "Spausk „Siųsti“ ir pasirink, kam ir kaip nusiųsti: Messenger, SMS ar kitaip. Gavėjų vardų čia nėra, paslaptis lieka vokuose."
+    : "Spausk „Kopijuoti žinutę“ ir įklijuok ją tam žmogui į Messenger, SMS ar el. laišką. Gavėjų vardų čia nėra, paslaptis lieka vokuose.";
+  $("backup-fb").hidden = true; $("backup-btn").textContent = "Kopijuoti visų nuorodų sąrašą";
   progress();
+}
+function backupText(){
+  return `Kalėdiniai vokai – ${groupTitle(state)}\n\n` + state.envelopes.map(e => `${e.giver}: ${linkFor(e.hash)}`).join("\n\n") + "\n";
 }
 function progress(){
   const total = state.envelopes.length, done = state.envelopes.filter(e => state.copied[e.giver]).length;
-  $("progress").textContent = done === total ? `Visi ${total} vokai nukopijuoti` : `Nukopijuota ${done} iš ${total}`;
+  const verb = CAN_SHARE ? ["Išsiųsta", "išsiųsti"] : ["Nukopijuota", "nukopijuoti"];
+  $("progress").textContent = done === total ? `Visi ${total} vokai ${verb[1]}` : `${verb[0]} ${done} iš ${total}`;
 }
 
 /* Vokas */
@@ -639,6 +672,8 @@ let openTimer = null;
 function renderEnvelope(d, demo){
   showView("view-env");
   clearTimeout(openTimer);
+  const now = new Date();
+  $("env-year").textContent = "Kalėdų paštas · " + (now.getMonth() === 0 ? now.getFullYear() - 1 : now.getFullYear());
   $("env-to").textContent = d.giver; $("card-name").textContent = d.recipient;
   $("r-name").textContent = d.recipient;
   const lines = String(d.note || "").split("\n").filter(Boolean), box = $("r-note-lines");
@@ -677,6 +712,13 @@ function route(){
 }
 
 /* Įvykiai */
+$("moved").hidden = !ON_CLAUDE;
+$("backup-btn").addEventListener("click", () => {
+  const text = backupText(), btn = $("backup-btn"), fb = $("backup-fb");
+  copyText(text,
+    () => { btn.textContent = "Sąrašas nukopijuotas ✓"; setTimeout(() => btn.textContent = "Kopijuoti visų nuorodų sąrašą", 2200); },
+    () => { fb.hidden = false; fb.value = text; fb.focus(); fb.select(); btn.textContent = "Pažymėta, kopijuok"; });
+});
 $("g-title").addEventListener("input", () => { state.title = $("g-title").value; saveState(); renderGroups(); });
 $("del-btn").addEventListener("click", () => {
   $("del-text").textContent = `Grupė „${groupTitle(state)}“ dings iš šio sąrašo. Jau išsiųsti vokai vis tiek atsidarys, bet jų nuorodų čia nebebus.`;
